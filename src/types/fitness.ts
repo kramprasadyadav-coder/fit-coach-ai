@@ -19,7 +19,7 @@ export interface Exercise {
   difficulty: DifficultyLevel;
   muscleGroup: string;
   description: string;
-  animation?: string;
+  videoUrl?: string;
 }
 
 export interface MealPlan {
