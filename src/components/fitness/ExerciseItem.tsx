@@ -1,8 +1,9 @@
+import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Exercise, DifficultyLevel } from '@/types/fitness';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Activity, Repeat, BarChart3 } from 'lucide-react';
+import { Activity, Repeat, BarChart3, Play, Pause, Volume2, VolumeX } from 'lucide-react';
 
 interface ExerciseItemProps {
   exercise: Exercise;
@@ -16,6 +17,28 @@ const difficultyColors: Record<DifficultyLevel, string> = {
 };
 
 export const ExerciseItem = ({ exercise, index }: ExerciseItemProps) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+
+  const togglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      videoRef.current.muted = !isMuted;
+      setIsMuted(!isMuted);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}
@@ -23,23 +46,67 @@ export const ExerciseItem = ({ exercise, index }: ExerciseItemProps) => {
       transition={{ duration: 0.4, delay: index * 0.1 }}
     >
       <Card variant="glass" className="p-5 hover:border-energy/30 transition-all duration-300">
-        <div className="flex items-start gap-4">
-          {/* Animated Avatar */}
-          <motion.div
-            className="w-16 h-16 rounded-2xl bg-gradient-to-br from-energy/30 to-power/20 flex items-center justify-center shrink-0"
-            animate={{ 
-              scale: [1, 1.05, 1],
-              rotate: [0, 2, -2, 0]
-            }}
-            transition={{ 
-              duration: 2,
-              repeat: Infinity,
-              repeatDelay: 1
-            }}
-          >
-            <span className="text-3xl">🏋️</span>
-          </motion.div>
+        <div className="flex flex-col md:flex-row items-start gap-4">
+          {/* Video Demo */}
+          <div className="relative w-full md:w-40 h-32 md:h-28 rounded-xl overflow-hidden shrink-0 bg-muted">
+            {exercise.videoUrl ? (
+              <>
+                <video
+                  ref={videoRef}
+                  src={exercise.videoUrl}
+                  className="w-full h-full object-cover"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                />
+                {/* Video Controls Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+                    <button
+                      onClick={togglePlay}
+                      className="p-1.5 rounded-full bg-background/80 hover:bg-background transition-colors"
+                    >
+                      {isPlaying ? (
+                        <Pause className="w-3.5 h-3.5 text-foreground" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5 text-foreground" />
+                      )}
+                    </button>
+                    <button
+                      onClick={toggleMute}
+                      className="p-1.5 rounded-full bg-background/80 hover:bg-background transition-colors"
+                    >
+                      {isMuted ? (
+                        <VolumeX className="w-3.5 h-3.5 text-foreground" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 text-foreground" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-energy/20 to-power/10">
+                <motion.span 
+                  className="text-4xl"
+                  animate={{ 
+                    scale: [1, 1.1, 1],
+                    rotate: [0, 5, -5, 0]
+                  }}
+                  transition={{ 
+                    duration: 2,
+                    repeat: Infinity,
+                    repeatDelay: 1
+                  }}
+                >
+                  🏋️
+                </motion.span>
+              </div>
+            )}
+          </div>
           
+          {/* Exercise Info */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <h4 className="text-lg font-bold text-foreground">{exercise.name}</h4>
@@ -50,7 +117,7 @@ export const ExerciseItem = ({ exercise, index }: ExerciseItemProps) => {
             
             <p className="text-sm text-muted-foreground mb-3">{exercise.description}</p>
             
-            <div className="flex items-center gap-4 text-sm">
+            <div className="flex items-center gap-4 text-sm flex-wrap">
               <div className="flex items-center gap-1.5 text-energy">
                 <Repeat className="w-4 h-4" />
                 <span className="font-medium">{exercise.sets} sets</span>
