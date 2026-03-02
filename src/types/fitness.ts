@@ -20,7 +20,6 @@ export interface Exercise {
   muscleGroup: string;
   description: string;
   videoUrl?: string;
-  gifUrl?: string;
 }
 
 export interface MealPlan {
